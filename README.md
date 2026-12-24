@@ -9,7 +9,11 @@ Scale it, print it, ship it. A pixel-art arcade game about a graphic designer ru
 - When everything is done the ticket turns green. Tap it to **ship it**.
 - **Going bigger** than the ticket earns a fatter tip, unless the **design critic** is live on the wall screen. Amber means he is dialing, red means he can see your press. Get caught and you refund $10, lose your streak, 10 hype and your shot at Gold.
 - **Gus** is patient, **Tess** tips extra for exact sizes, **Dre** tips extra for oversize, **Nia** is in a rush but pays $3 more, **Rosa** brings pan dulce that calms the line down.
-- **Print room**: load, ink and fold your own Retrokings tees. Orders go on hold while you are in there, but the presses keep running. Quick inks need more ink halfway. The slow ones run from 3 minutes to 2 hours on the real clock, finish with the game closed, and sell for more. Your tees use the same ink as client jobs. The rack drops at closing time, and **hype** plus the ink sets the price.
+- **Print room**: load, ink and fold your own Retrokings tees. Orders go on hold while you are in there, but the presses keep running. Quick inks need more ink halfway. The slow ones run from 2 minutes to 2 hours on the real clock, finish with the game closed, and sell for more. Your tees use the same ink as client jobs. Every can mixes to five shades, 60 colors in all, and you pick the tee and one of 49 designs. One design a day is **hot** and sells for $3 more. The rack drops at closing time, and **hype** plus the ink sets the price.
+- **Store**: seven add-ons, five design packs, four new garments (ringer, long sleeve, jersey, hoodie) and six colorways that repaint the studio.
+- **Daily**: three challenges a day and a streak. One missed day is forgiven, and every 7th day pays a free design.
+- **Share**: the picker makes a picture of your design to post or save.
+- Miss a day's goal and clients wait longer next time. Miss it twice and the goal eases a little.
 - Six days from Soft Launch to The Big Drop, then **All-Nighter**: no closing time, three walkouts and it's over.
 - Gold: no walkouts, two exact sizes, never called tacky.
 
@@ -17,7 +21,7 @@ Keyboard: 1-3 tickets, Q W E R / A S D F / Z X C V inks, 4-6 packaged, hold Spac
 
 ## Files
 
-No build step. `js/rules.js` (every number and name), `game.js` (the day), `world.js` (drawing), `gfx.js` (WebGL2 renderer and lighting, canvas fallback with `?flat`), `bench.js` (the press), `prints.js` (the 49 graphics it prints), `ui.js`, `audio.js`, `fx.js`.
+No build step. `js/rules.js` (every number and name), `game.js` (the day), `world.js` (drawing), `gfx.js` (WebGL2 renderer and lighting, canvas fallback with `?flat`), `bench.js` (the press), `prints.js` (the 49 graphics it prints), `meta.js` (store, daily challenges, streak, colorways), `ui.js`, `audio.js`, `fx.js`.
 
 ## Credits
 

@@ -1,12 +1,13 @@
 // The studio and the print room: art, clips, the camera, and everything that gets drawn.
 // All art is on one pixel grid: one art pixel is 3 world units.
 import {createGfx,lightMaps,nightAt,sunAt,W,H,GW,GH} from "./gfx.js";
-import {STAGES,INKS,ink} from "./rules.js";
+import {STAGES,ink,mixed,TEES} from "./rules.js";
 import {fx} from "./fx.js";
 import {small} from "./prints.js";
+import {repaint,CUTS} from "./meta.js";
 export const A={};
 const ART={studio:"studio",night:"night",press:"press",hero:"hero",clients:"clients",tv:"tv",logo:"logo",marks:"marks",items:"items",inks:"inks",espresso:"espresso",boombox:"boombox",
-  room:"printroom",front:"front",shirt2:"shirt2"};
+  room:"printroom",front:"front",garb:"garb",flat:"flat"};
 for(const k in ART){const i=new Image();i.src="art/"+ART[k]+".webp";A[k]=i;}
 export const coreReady=Promise.all(Object.values(A).map(i=>i.decode().catch(()=>{})));
 const Z=3,CW=92,CH=104,AX=46,AY=99;
@@ -38,7 +39,6 @@ export function route(room,a,b){
 }
 export const stageOf=p=>{const f=p.done/ink(p.ink).secs;let s=0;STAGES.forEach((v,i)=>{if(f>=v)s=i;});return f<1&&s===4?3:s;};
 export const rgb1=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const TINT=INKS.map(s=>rgb1(s.color));
 // light inks go on dark tees
 export const darkTee=id=>["hi","bone","mint"].includes(id);
 
@@ -56,7 +56,8 @@ export function createWorld(cv){
   const BULBS=[];[[-10,330],[330,664],[664,980],[1160,1420],[1420,1690]].forEach(([a,b],n)=>{const k=Math.round((b-a)/52);for(let i=0;i<=k;i++){const u=i/k;BULBS.push([Math.round((a+(b-a)*u)/3)*3,Math.round((9+u*(1-u)*96)/3)*3,n+i]);}});
   const strings=t=>{for(let i=1;i<BULBS.length;i++){const[a,b]=BULBS[i-1],[c,d]=BULBS[i];if(c-a>70||c<a)continue;for(let k=0;k<1;k+=3/(c-a))g.img(solid,0,0,2,2,a+(c-a)*k,Math.round((b+(d-b)*k)/3)*3,3,3,{lit:0});}for(const[x,y,i]of BULBS){const on=.8+.2*Math.sin(t*1.4+i*1.9);g.img(dot,2,2,4,4,x,y+3,6,6,{tint:[1*on,.98*on,.92*on],mix:1,lit:0});g.img(halo,0,0,24,24,x-24,y-21,54,54,{glow:true,lit:0,alpha:.55*on});}};
   const px=(im,sx,sy,sw,sh,x,y,o)=>g.img(im,sx,sy,sw,sh,x,y,sw*Z,sh*Z,o);
-  const api={V,get cv(){return cv;},kind:g.kind,
+  const RAW={};for(const k of["studio","night","press","room","front"])RAW[k]=A[k];const KEEP={studio:[[0,86,90,264],[262,212,290,244]],press:[[138,68,168,100]]};
+  const api={V,colorway(hex){for(const k in RAW)A[k]=repaint(RAW[k],hex,KEEP[k]);},get cv(){return cv;},kind:g.kind,
     resize(w,h){const d=Math.min(2,devicePixelRatio||1);V.cw=w;V.ch=h;const cw=Math.round(w*d),ch=Math.round(h*d);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}V.s=Math.max(h/H,w/W);if(w/h>W/H*1.25)V.s=Math.max(w/W,h/(H*.86));},
     snap(){V.cam=null;},
     splat(x,y,color,n=14){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=60+Math.random()*170;drops.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6-160,t:0,c:rgb1(color),r:3*(1+(i%3))});}},
@@ -119,10 +120,10 @@ export function createWorld(cv){
   }
   function pressroom(st){
     const{t}=st;px(A.room,0,0,557,314,0,0);
-    const tee=i=>{const p=st.plots[i];if(!p)return;const[x,y]=PLOTS[i],c=ink(p.ink),f=Math.min(1,p.done/c.secs),dark=darkTee(p.ink),run=p.wet>0&&f<1,j=run&&Math.floor(t*14+i)%2?3:0;
-      px(A.shirt2,0,0,78,44,x-117,y-69+j,{tint:dark?[.24,.21,.3]:[1,1,1]});
-      const m=small(A.marks,p.art??37,c.color,88),rows=Math.round(26*f);if(rows)g.img(m,0,0,88,rows*m.height/26,x-68,y-36+j,132,rows*3);
-      if(run){const Y=y-48+rows*3;g.img(dot,2,2,4,4,x-81,Y,162,9,{tint:[.78,.52,.27],mix:1,lit:.7});g.img(dot,2,2,4,4,x-81,Y+9,162,3,{tint:TINT[c.i],mix:1,lit:.4});}};
+    const tee=i=>{const p=st.plots[i];if(!p)return;const[x,y]=PLOTS[i],c=ink(p.ink),col=mixed(p.ink,p.mix),cloth=p.tee??(darkTee(p.ink)?1:0),f=Math.min(1,p.done/c.secs),run=p.wet>0&&f<1,j=run&&Math.floor(t*14+i)%2?3:0;
+      const cut=CUTS[p.cut]?p.cut:0;px(A.garb,cut*78,0,78,52,x-117,y-93+j,{tint:cloth===1?[.24,.21,.3]:rgb1(TEES[cloth].color)});if(cut)px(A.garb,cut*78,52,78,52,x-117,y-93+j,{tint:rgb1(col),mix:1});
+      const m=small(A.marks,p.art??37,col,88),rows=Math.round(26*f);if(rows)g.img(m,0,0,88,rows*m.height/26,x-68,y-36+j,132,rows*3);
+      if(run){const Y=y-48+rows*3;g.img(dot,2,2,4,4,x-81,Y,162,9,{tint:[.78,.52,.27],mix:1,lit:.7});g.img(dot,2,2,4,4,x-81,Y+9,162,3,{tint:rgb1(col),mix:1,lit:.4});}};
     [0,1,2].forEach(tee);const me=player(st.player,t);
     if(st.player.y<760)person(me,0);px(A.front,0,0,A.front.width,A.front.height,135,516);[3,4,5].forEach(tee);if(st.player.y>=760)person(me,0);
   }

@@ -1,3 +1,4 @@
+import {brand,shade} from "./meta.js";
 // The title screen: a rooftop court at night. Everything is painted in code on its own pixel grid, and it moves:
 // searchlights sweep, a police chopper crosses downtown, windows flicker, and the jerseys swing on the line.
 const HEX=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -38,7 +39,7 @@ export function createTitle(cv){
     R(0,E-fh-2,W,2,"#aeb4c2");R(0,E-fh,W,1,INK);for(let x=(g.me+17)%(g.big?74:62);x<W;x+=g.big?74:62){R(x-1,E-fh-5,5,fh+7,INK);R(x,E-fh-4,3,fh+4,"#8b91a0");R(x,E-fh-4,1,fh+4,"#dfe3eb");}
     R(0,E-1,W,1,INK);R(0,E,W,H,"#2a2d36");for(let y=E,n=0;y<H;y++,n++)for(let x=(y&1);x<W;x+=2)if(rnd()<.06+Math.min(.42,n/170))R(x,y,1,1,"#20232b");for(let i=0;i<W*.9;i++)R(rnd()*W,E+2+rnd()*(H-E),1+rnd()*2,1,rnd()<.5?"#3a3e49":"#1a1c23");
     // the key in varsity red, in rough perspective, with the arc behind it
-    const kx=g.big?W*.5:W*.5,line="#e4e7ee",slope=(y,o)=>o+(y-E)*(o/(g.big?170:120));for(let y=E+13;y<H;y++){const a=slope(y,g.big?74:46);R(kx-a,y,a*2,1,"#8f1822");if((y*7)%5===0)for(let i=0;i<5;i++)R(kx-a+rnd()*a*2,y,3+rnd()*8,1,"#7a121b");R(kx-a-2,y,3,1,line);R(kx+a-1,y,3,1,line);const b=slope(y,g.big?186:96);R(kx-b,y,2,1,line);R(kx+b,y,2,1,line);}
+    const kx=g.big?W*.5:W*.5,line="#e4e7ee",slope=(y,o)=>o+(y-E)*(o/(g.big?170:120));for(let y=E+13;y<H;y++){const a=slope(y,g.big?74:46);R(kx-a,y,a*2,1,shade(brand.hex,-.34));if((y*7)%5===0)for(let i=0;i<5;i++)R(kx-a+rnd()*a*2,y,3+rnd()*8,1,shade(brand.hex,-.45));R(kx-a-2,y,3,1,line);R(kx+a-1,y,3,1,line);const b=slope(y,g.big?186:96);R(kx-b,y,2,1,line);R(kx+b,y,2,1,line);}
     R(0,E+11,W,2,line);for(let i=0;i<W*1.4;i++)R(rnd()*W,E+11+rnd()*(H-E),1+rnd()*3,1,"#2a2d3699");
     if(g.big)hoop(R,Math.round(W*.89),E+20);
     ballAt(R,g.big?g.me-52:g.me-31,g.feet-6);

@@ -4,6 +4,8 @@ const CW=274,CH=160,COLS=7;
 export const PRINTS=("retro_block retro_script triangle box_flip crown_shield street_tag pennant hexagon shadow_block hoop_banner strike_first heart_kings split_bar skyline spike ribbon_kings torn_serif sunset_ball hands_up incline speed_block "
   +"varsity_script rks_sports hoop_star parks_and_rec drip_script globe strike_seal wild_style rk_wedge worldwide_ring crown_script race_flag arch tail_fin old_english eagle_seal big_crown crossbones streetball "
   +"bruisers_23rd bruisers_drip bruisers_ko bruisers_chain bruisers_pennant bruisers_ink bruisers_air_strike bruisers_shield bruisers_stars").split(" ");
+// "bruisers_23rd" to "Bruisers 23rd"
+export const pretty=n=>PRINTS[n].split("_").map(w=>/^(rks?|ko)$/.test(w)?w.toUpperCase():w==="and"?w:w[0].toUpperCase()+w.slice(1)).join(" ");
 let bag=[];
 export function nextPrint(){ // a shuffled deck: no repeats until all of them have been out
   if(!bag.length){bag=PRINTS.map((_,i)=>i);for(let i=bag.length;i--;){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]];}}
