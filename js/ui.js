@@ -2,7 +2,7 @@
 // Icons: HackerNoon Pixel Icon Library (CC BY 4.0). Window language after Paradise OS UI (MIT).
 import {PRINTS,pretty,render} from "./prints.js";
 import {SHIFTS,INKS,PACKS,UPGRADES,REGULARS,OWN,ink,pack,itemName,inch,rankOf,price,span,mixed,TEES,reads,HOT} from "./rules.js";
-import {G,tap,start,openPress,pause,toHome,buy,shop} from "./game.js";
+import {G,tap,start,openPress,pause,toHome,buy,shop,learn,graduate,SCHOOL} from "./game.js";
 import {PACKSETS,CUTS,WAYS,PAY,REWARD,SWEEP,challenge,packOf,streakPay,today,brand,shade} from "./meta.js";
 import {stageOf,PLOTS,A} from "./world.js";
 import {audio} from "./audio.js";
@@ -25,9 +25,11 @@ export const ui={
   shift(){tipShown=-1;this.mode();this.close();$("#band").innerHTML="";},
   mode(){
     const s=G.screen,g=G.room==="press";document.body.dataset.screen=s;document.body.dataset.room=G.room;
-    const on=s==="play"||s==="over"||s==="paused";$("#tray").hidden=!(on||s==="press");$("#hud").hidden=!on;$("#tickets").hidden=!on||g;$("#cam").hidden=!on||g||!G.level;
+    const on=s==="play"||s==="over"||s==="paused";$("#tray").hidden=!(on||s==="press");$("#hud").hidden=!on;$("#tickets").hidden=!on||g;$("#cam").hidden=!on||g||!(G.level||G.school?.i===3);
     $("#goods").hidden=g||G.bench?.on;$("#pressui").hidden=!g;dirtyFlag=true;fit();ui.cam();
   },
+  lesson(){const s=G.school,e=$("#lesson");e.hidden=!s;if(s){e.querySelector("b").innerHTML=`<small>Lesson ${s.i+1} of ${SCHOOL.length}</small>${SCHOOL[s.i].name}`;e.querySelector("i").style.setProperty("--k",(s.i+1)/SCHOOL.length);}},
+  graduate(){wipe(()=>{const first=graduate();ui.mode();menus.grad(first);});},
   bench(on){$("#benchbox").hidden=!on;$("#goods").hidden=on||G.room==="press";if(on){const j=G.bench.state.j;$("#bname").textContent=`${PRINTS[j.item.art]}_v${1+j.o.id%7}`;$("#bgoal").textContent=inch(j.item.w);G.bench.size();if(!G.tutorial&&!G.save.seen.heavy){G.save.seen.heavy=1;G.persist();ui.toast("Go past the green for a fatter tip."+(G.level?" Just not while the critic is live.":""),7);}}ui.cam();dirtyFlag=true;},
   // the critic's little tube powers on to a line, then a picture, and collapses to a dot. After Paradise OS UI's CRT tabs (MIT)
   cam(){
@@ -114,7 +116,7 @@ function frame(dt){
     const S=G.shift(),left=Math.max(0,Math.ceil(S.time-G.elapsed)),c=G.onHold()?"HOLD":G.tutorial?"OPEN":S.endless?"♥".repeat(Math.max(0,3-G.stats.lost)):Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
     if(c!==clock){clock=c;$("#clock").textContent=c;}$("#clock").classList.toggle("hot",!S.endless&&!G.tutorial&&left<=10);
     if(tipShown!==G.stats.tips){tipShown=G.stats.tips;reel($("#tips b"),"$"+tipShown);}
-    const p=S.endless?G.stats.served+" served":`${G.stats.served}/${S.goal}`;if($("#goal b").textContent!==p){$("#goal b").textContent=p;const g=$("#goal");g.style.setProperty("--n",S.endless?1:S.goal);g.firstElementChild.style.width=S.endless?"100%":Math.min(1,G.stats.served/S.goal)*100+"%";if(G.stats.served)bump("#goal");}
+    const p=G.school?`${G.school.i}/${SCHOOL.length}`:S.endless?G.stats.served+" served":`${G.stats.served}/${S.goal}`;if($("#goal b").textContent!==p){$("#goal b").textContent=p;const g=$("#goal");g.style.setProperty("--n",G.school?SCHOOL.length:S.endless?1:S.goal);g.firstElementChild.style.width=G.school?G.school.i/SCHOOL.length*100+"%":S.endless?"100%":Math.min(1,G.stats.served/S.goal)*100+"%";if(G.stats.served)bump("#goal");}
     for(const o of G.orders){if(!o)continue;const b=$("#pt"+o.id);if(!b)continue;const k=Math.max(0,o.patience/o.max);b.style.transform=`scaleX(${k})`;b.className=k<.28?"low":k<.55?"mid":"";const f=$("#fc"+o.id);if(f)f.style.setProperty("--m",o.mad?1:0);}
     if(G.bench.on){const b=G.bench.state,z=G.bench.zone();$("#readout").dataset.z=z;$("#bw").textContent=inch(b.wide);$("#seal").classList.toggle("go",!b.pour&&(z==="ok"||z==="exact"||z==="heavy"));$("#seal").dataset.z=z;}
   }
@@ -171,7 +173,8 @@ function pressUI(){
 /* ---------- coaching: only the first order ever ---------- */
 function coach(){
   const c=$("#coach"),f=$("#finger");let t="",at=null;if(G.tour&&!$("#menu").classList.contains("on"))[t,at]=tour();else tourT=0;
-  if(G.tutorial&&G.screen==="play"){
+  if(G.school&&G.screen==="play"&&G.room==="shop")[t,at]=lesson();
+  else if(G.tutorial&&!G.school&&G.screen==="play"){
     const o=G.orders[0],b=G.bench.state;
     if(o&&o.phase==="wait"||b){const[a,k]=o?o.items:[];
       if(b){const z=G.bench.zone();if(b.locked)t="";else if(b.wide<=4&&!b.pour)[t,at]=["Hold here to scale the logo. Let go in the green.","#bench"];else if(b.pour)t=z==="low"?"Keep going…":"Let go!";else if(z==="low")[t,at]=["Bigger. Hold again.","#bench"];else if(z==="ok"||z==="exact")[t,at]=[z==="exact"?"Perfect size! Print it.":"Good. Print it.","#seal"];else[t,at]=["Way too big. Shrink it.","#less"];}
@@ -181,9 +184,34 @@ function coach(){
   c.hidden=!t;if(t&&c.lastElementChild.textContent!==t)c.lastElementChild.textContent=t;const e=at&&$(at);f.hidden=!e;if(e){const r=e.getBoundingClientRect(),k=at==="#bench"?.62:.5;f.style.transform=`translate(${r.left+r.width*k}px,${r.top+r.height*(at==="#bench"?.45:.6)}px)`;}
 }
 
+// how to play, in the studio: what to say, and what to point at
+function lesson(){
+  const s=G.school,o=s.o,b=G.bench.on&&G.bench.state,i=s.i;
+  if(i===4)return G.tasks.length?["",null]:["Your own brand prints next door. Head in.",'[data-a="topress"]'];
+  if(b){
+    const z=G.bench.zone();if(b.locked||!b.pour&&b.air>0)return["",null];
+    if(b.pour)return[i===2?z==="heavy"?"Let go!":"Keep going, past the green…":z==="low"?"Keep going…":"Let go!",null];
+    if(z==="over")return["Way off the shirt. Shrink it.","#less"];
+    if(b.wide<=4)return[["Hold the shirt to scale the logo. Let go in the green.","Aim for the white line. It coasts a little after you let go.","Dre tips more for big. Hold past the green, into the orange.","He's watching. Keep this one in the green."][i],"#bench"];
+    if(z==="low")return["Too small. Hold again.","#bench"];
+    if(i===2)return z==="heavy"?["That's big. Bigger pays more. Print it!","#seal"]:["Bigger than that. Hold again.","#bench"];
+    if(z==="heavy")return[i===3?"Too big while he's live! He'll call it tacky. Shrink it.":"A bit big. That can pay more, but let's hit the green. Shrink it.","#less"];
+    return[z==="exact"?"Right on the line! That pays extra. Print it.":i===1?"That counts. The white line pays extra. Print it.":"In the green. Print it.","#seal"];
+  }
+  if(!o||o.phase!=="wait"||s.done)return["",null];
+  const w=o.who.name,tk="#tk"+o.id,since=G.t-s.at,a=o.items.find(q=>!q.state);
+  if(i===1&&since<4.8&&!o.items.some(q=>q.state))return[`That bar is ${w}'s patience. When it runs out, she walks.`,tk];
+  if(i===3&&since<4.8&&a)return["That's the design critic. LIVE means he can see your press.","#cam"];
+  if(a){const at=`[data-id="${a.id}"]`;if(a.kind==="print")return[["Gus wants ink 01. Tap can 01.","Big order. Start with can 03.","Dre wants it LOUD. Tap can 01.","Nia wants ink 02. Tap can 02."][i],at];
+    return[i===0?"Now his stickers. You can tap ahead while he works.":a.id==="poster"?"Don't wait for him. Tap the posters.":"And the cards. You can line up six jobs.",at];}
+  if(o.items.every(q=>q.state===2)&&!o.called)return[`All done. Tap ${w}'s window to ship it.`,tk];
+  return["",null];
+}
+
 // the first visit to the print room: one line and one finger at a time
 let tourT=0,tourLook=false,tab="adds",shotFile=null;
 function tour(){
+  if(G.tasks.some(j=>j.type==="door"||j.type==="exit"))return["",null];
   const p=G.save.plots.filter(Boolean),busy=G.tasks.length,now=performance.now();
   if(G.save.rack.length||p.length&&p.every(q=>ink(q.ink).slow)){tourT=tourT||now;if(now-tourT>8500){G.save.seen.room=1;G.persist();}return[G.save.rack.length?"Nice. The rack sells when you finish a day. Slow inks keep printing while you're away.":"That's a slow ink. It keeps printing while you're away. Come back and fold it.",null];}
   if(G.ready())return[busy?"Folding…":"Done! Fold them onto your rack.",busy?null:'[data-all="fold"]'];
@@ -240,8 +268,10 @@ export const menus={
   home(){const lvl=Math.min(5,G.save.open),fresh=!G.save.learned;
     open("home",`<div class="bar"><b>File</b><b>Edit</b><b>Vibe</b><span></span>${snd()}</div>
       <h1 class="logo" aria-label="Retrokings: Daily Grind"><i class="rk"></i><b class="mk">Daily</b><b class="pop"><span>Grind</span><i></i><i></i><i></i><i></i></b><em class="mascot"></em></h1>
-      <div class="start">${win(fresh?"Welcome":"Today",`${hypeBar()}<p>${fresh?"You run a design studio. Clients want it bigger. Start your first day?":`<b>${DAYS[lvl]}: ${SHIFTS[lvl].name}.</b> ${G.goal(lvl)} orders to ship.`}</p><p id="line" hidden></p>${fresh?"":`<p id="hot"><b>Hot today:</b> ${pretty(G.hot)}, +$${HOT} a tee.</p>`}${btn(px("play")+"Open the studio","brief-"+lvl,"go big")}`,"",null)}
+      <div class="start">${win(fresh?"Welcome":"Today",`${hypeBar()}<p>${fresh?"You run a design studio. Clients want it bigger. Learn the job in about two minutes, or jump right in.":`<b>${DAYS[lvl]}: ${SHIFTS[lvl].name}.</b> ${G.goal(lvl)} orders to ship.`}</p><p id="line" hidden></p>${fresh?"":`<p id="hot"><b>Hot today:</b> ${pretty(G.hot)}, +$${HOT} a tee.</p>`}<div class="row go2">${fresh?btn("Skip","brief-0")+btn(px("star")+"Learn the job","learn","go big"):btn("<q>How to play</q><q>Help</q>","learn","",'aria-label="How to play"')+btn(px("play")+"Open the studio","brief-"+lvl,"go big")}</div>`,"",null)}
       <nav>${desk("calendar","shifts","#101116","Days")}${desk("print","press","#1f49c8","Print room",`<u id="lineu" hidden></u>`)}${desk("cart","upgrades","var(--brand)","Store")}${desk("trophy","daily","#6b7180","Daily",fresh?"":`<u id="dayu">${dayDone()}/3</u>`)}</nav></div><p class="by">A MexGaming game</p>`);line();},
+  grad(first){
+    const lvl=Math.min(5,G.save.open);open("grad",win("You're hired",`<ul class="recap"><li><b>Green counts.</b> The white line pays extra.</li><li><b>Bigger pays more,</b> unless the critic is LIVE.</li><li><b>Watch the bars.</b> Tap ahead, up to six jobs, so nobody walks.</li><li><b>Print your own line</b> between orders. When the day ends, hold the drop button and it all sells.</li></ul>${first?`<p class="paid">Training pay <u>+$25</u></p>`:""}<div class="row">${btn("Desktop","home")}${btn(px("play")+"Let's work","brief-"+lvl,"go")}</div>`,"narrow","home"));audio.sfx("clear",{vol:.5});},
   daily(){
     const d=G.day,s=G.save.streak,gap=today()-s.last,n=gap<=2?s.n:0,left=dayDone();
     open("daily",win("Today's challenges",`<div class="chal">${d.ids.map((id,i)=>{const c=challenge(id),ok=d.n[i]>=c.need;return`<div class="${ok?"ok":""}"><span><b>${c.text}</b><i><s style="width:${Math.min(1,d.n[i]/c.need)*100}%"></s></i></span><em>${ok?px("check"):d.n[i]+"/"+c.need}</em><u>$${REWARD[i]}</u></div>`;}).join("")}</div><p>${left===3?`All three done. <b>+$${SWEEP}</b> bonus paid. New ones tomorrow.`:`Do all three for a <b>$${SWEEP}</b> bonus. New ones every day.`}</p>`)
@@ -249,7 +279,7 @@ export const menus={
       +`<div class="row end">${btn("Inks and contacts","book")}</div>`);},
   share(){
     const L=G.save.look,n=L.art<0?G.hot:L.art;open("share",win("Share your design",`<img id="shot" alt="Your ${CUTS[L.cut].name.toLowerCase()} with the ${pretty(n)} design"><p id="shotp">Making your picture…</p><div class="row">${btn("Back","look")}<a class="btn" id="save" download="retrokings-${PRINTS[n]}.png">Save</a>${btn("Share","sharego","go")}</div>`,"narrow","look"));
-    poster(n).then(b=>{const i=$("#shot");if(!i)return;shotFile=new File([b],`retrokings-${PRINTS[n]}.png`,{type:"image/png"});const u=URL.createObjectURL(b);i.src=u;$("#save").href=u;const can=canShare();document.querySelector('[data-a="sharego"]').hidden=!can;$("#save").classList.toggle("go",!can);$("#shotp").textContent="You can also press and hold the picture to save it.";});},
+    poster(n).then(b=>{const i=$("#shot");if(!i)return;shotFile=new File([b],`retrokings-${PRINTS[n]}.png`,{type:"image/png"});const u=URL.createObjectURL(b);i.src=u;$("#save").href=u;if(window.claude&&claude.use)$("#save").onclick=async e=>{e.preventDefault();try{const d=await claude.use("downloads");if(!d)throw 0;await d.save({filename:shotFile.name,data:shotFile});$("#shotp").textContent="Saved.";}catch{const q=$("#shotp");if(q)q.textContent="Press and hold the picture to save it.";}};const can=canShare();document.querySelector('[data-a="sharego"]').hidden=!can;$("#save").classList.toggle("go",!can);$("#shotp").textContent="You can also press and hold the picture to save it.";});},
   shifts(){open("shifts",win("Calendar",`<div class="cal">${SHIFTS.map((s,i)=>{const lock=s.endless?!G.save.campaign:i>G.save.open,b=G.save.bests[i],now=i===Math.min(5,G.save.open)&&!b;return`<button class="day ${lock?"lock":""} ${now?"now":""}" data-a="brief-${i}" ${lock?"disabled":""}><b>${DAYS[i]}</b><span>${s.name}<small>${lock?(s.endless?"Finish Saturday first":"Finish "+DAYS[i-1]+" first"):s.endless?(G.save.after?"Best: "+G.save.after+" shipped":"No closing time"):G.goal(i)+" orders"+(b?"<br>Best $"+b.tips:"")}</small></span>${lock?px("lock"):b&&b.medal?`<i class="med" style="--c:${MED[b.medal]}">${px("crown")}</i>`:""}</button>`;}).join("")}</div>`));},
   brief(i){const s=SHIFTS[i],w=REGULARS[FROM[i]];open("brief",win("New message",`<dl class="mail"><dt>From</dt><dd>${face(w,0)}${w.name}</dd><dt>Sent</dt><dd>${s.at}</dd><dt>Subject</dt><dd><b>${s.name}</b></dd></dl><p id="pg" class="body"></p>
       <ul><li>${s.endless?"No goal. Stay up as long as you can.":`Ship <b>${G.goal(i)} orders</b> before closing.`}</li><li>${s.news}</li></ul><div class="row">${btn("Later",G.save.learned?"shifts":"home")}${btn("Reply: On it","start-"+i,"go")}</div>`,"narrow",G.save.learned?"shifts":"home"));
@@ -304,6 +334,7 @@ function act(a){
   if(k==="lookok"||k==="lookload"){ui.close();menuName="";audio.sfx("click",{vol:.5});if(k==="lookload")tap.all("load");return;}
   if(k==="buy"){if(buy(v))menus.upgrades();return;}
   if(k==="start")return wipe(()=>start(+v));
+  if(k==="learn")return wipe(()=>{menuName="";learn();});
   if(k==="press")return wipe(()=>{ui.close();openPress();});
   if(k==="topress")return tap.door();if(k==="back")return tap.back();if(k==="pause")return pause(true);if(k==="resume")return pause(false);
   if(k==="less")return tap.less();if(k==="seal")return tap.seal();if(k==="cancel")return tap.cancel();

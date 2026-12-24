@@ -8,7 +8,7 @@
 <meta name="description" content="Scale it, print it, ship it. A pixel-art arcade game about running a design studio and your own brand.">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daily Grind"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Daily Grind"><meta property="og:description" content="Scale it, print it, ship it.">
+<meta property="og:title" content="Daily Grind"><meta property="og:description" content="Scale it, print it, ship it."><meta property="og:image" content="https://dailygrind.victorianuestra.com/press/link-preview.png"><meta property="og:url" content="https://dailygrind.victorianuestra.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/geist-pixel.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/studio.webp" as="image">
 <link rel="stylesheet" href="game.css">
 </head>
@@ -17,6 +17,7 @@
   <header id="hud" hidden><img src="art/logo-m.webp" alt="Retrokings"><span id="goal"><i></i><b>0/6</b></span><span id="tips"><i class="pk" style="--x:3"></i><b>$0</b></span><span id="clock">1:30</span><button id="pause" data-a="pause" aria-label="Pause"><i class="px" style="--i:20"></i></button></header>
   <div id="view"><canvas id="world" aria-label="The studio"></canvas>
     <div id="pins"></div><div id="labels" aria-hidden="true"></div>
+    <div id="lesson" class="win" hidden><b></b><i></i><button class="btn" data-a="home">Skip</button></div>
     <div id="cam" class="cam away" hidden><b>Critic</b><i class="crit"></i><span>Offline</span></div>
     <div id="band" aria-live="polite"></div><div id="toast" role="status"></div>
   </div>

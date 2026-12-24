@@ -1,5 +1,5 @@
 // RETROKINGS: DAILY GRIND. The day: tap ahead and the designer works through the list; the size of the logo is up to you.
-import {SHIFTS,INKS,PACKS,REGULARS,SLOTS,UPGRADES,HEAVY,OWN,RUN,ink,pack,makeTicket,itemName,inch,price,span,mixed,TEES,teeFor,HOT,daily} from "./rules.js";
+import {SHIFTS,INKS,PACKS,REGULARS,SLOTS,UPGRADES,HEAVY,OWN,RUN,ink,pack,makeTicket,print,itemName,inch,price,span,mixed,TEES,teeFor,HOT,daily} from "./rules.js";
 import {createWorld,A,coreReady,SPOT,PLOTS,rgb1,darkTee,plotSpot,route,walkIn,custPos,custLen,clipLen,stageOf,SWING} from "./world.js";
 import {createBench} from "./bench.js";
 import {nextPrint,PRINTS} from "./prints.js";
@@ -15,8 +15,8 @@ function load(){try{const f=JSON.parse(localStorage.getItem(KEY)||"null")||{};co
 const has=k=>!!G.save.upgrades[k];
 export const G={
   save:load(),screen:"home",room:"shop",level:0,t:0,real:0,elapsed:0,next:0,n:0,orders:[null,null,null],leaving:[],sel:0,tasks:[],cur:null,wait:null,task:null,
-  player:{x:985,y:640,face:"down",path:[],act:null},stock:{},heat:0,camT:4,camS:"away",stats:null,fade:0,doors:[],reg:-1,bagT:-1,pick:[],lamp:{reg:0,scale:0},tutorial:false,plot:0,seed:"red",hits:0,lives:3,
-  persist(){try{localStorage.setItem(KEY,JSON.stringify(G.save));}catch{}},
+  player:{x:985,y:640,face:"down",path:[],act:null},stock:{},heat:0,camT:4,camS:"away",stats:null,fade:0,doors:[],reg:-1,bagT:-1,pick:[],lamp:{reg:0,scale:0},tutorial:false,school:null,plot:0,seed:"red",hits:0,lives:3,
+  persist(){if(G.school)return;try{localStorage.setItem(KEY,JSON.stringify(G.save));}catch{}},
   // two misses on a day and its goal eases, by two orders at most
   goal(i=G.level){return Math.max(0,SHIFTS[i].goal-Math.max(0,Math.min(2,(G.save.fails[i]||0)-1)));},shift(){return{...SHIFTS[G.level],goal:G.goal()};},tol(){return has("scale")?2:1;},cap(){return has("pots")?20:12;},
   hype(n){const s=G.save,a=s.hype;s.hype=Math.max(0,Math.min(100,a+n));if(G.stats)G.stats.hype+=s.hype-a;},
@@ -141,6 +141,7 @@ function serveNow(o){
   ui.packed(o,tip);if(tess||dre||nia)setTimeout(()=>say(1300,330,tess?"Pixel perfect!":dre?"HUGE!":"Rush fee!",{color:"#ffd84f"}),160);
   if(run){ui.band(s.streak+" in a row","warn","+$4 bonus");audio.sfx("power",{vol:.4,delay:.3});}
   ui.bubble(o,pickOf(o.who.bye));audio.talk(o.who.voice);ui.tips();ui.coins(1300,480);
+  if(G.school){G.school.done=G.t;return;}
   if(G.tutorial){G.tutorial=false;G.save.learned=true;G.persist();ui.band("Clock's running","good",G.shift().goal+" orders before closing");}
 }
 
@@ -155,6 +156,8 @@ export function seal(){
   const z=bench.zone(),{j}=b,o=j.o,w=b.wide;
   if(z==="low")return ui.nope("Too small. The ticket says "+inch(j.item.w)+" inches.");
   if(z==="over")return ui.nope("That's off the shirt. Shrink it.");
+  if(G.school?.i===2&&z!=="heavy")return ui.nope("Go bigger on this one. Hold past the green.");
+  if(G.school?.i===3&&z==="heavy")return ui.nope("He's live! Shrink it back to the green.");
   bench.seal();G.stock[j.item.id]-=w;j.item.state=2;G.lamp.scale=1;audio.squeegee();audio.sfx("stamp",{vol:.7,delay:.34});world.splat(640,600,ink(j.item.id).color,10);
   if(z==="exact"){j.exact=true;o.exact++;G.stats.exact++;bump("exact");G.hype(2);audio.sfx("clang",{vol:.4,rate:1.15,delay:.3});fx.pop("sunburst",640,560,{life:.4});ui.stamp("Exact!","gold");world.V.punch=1;}
   else if(z==="heavy")heavy(o,w-j.item.w-b.tol);
@@ -193,7 +196,7 @@ export const tap={
     else{G.sel=id;audio.sfx("select",{vol:.4});}
     ui.dirty();
   },
-  door(){if(G.screen!=="play"||bench.on||G.room!=="shop"||G.tasks.some(j=>j.type==="door"))return;if(G.tutorial)return ui.toast("Finish your first order, then have a look at your own line.");add({type:"door"});},
+  door(){if(G.screen!=="play"||bench.on||G.room!=="shop"||G.tasks.some(j=>j.type==="door"))return;if(G.tutorial&&G.school?.i!==4)return ui.toast(G.school?"Finish this lesson first.":"Finish your first order, then have a look at your own line.");add({type:"door"});},
   back(){if(G.room!=="press"||G.tasks.some(j=>j.type==="exit"))return;clearTasks(()=>true);G.tasks.push({type:"exit"});audio.sfx("click",{vol:.5});ui.dirty();},
   plot(i){
     if(G.room!=="press")return;const p=G.save.plots[i];G.plot=i;if(G.tasks.some(j=>j.i===i))return;
@@ -236,7 +239,7 @@ function pickSeed(){if(G.screen!=="play")return;const l=INKS.slice(0,G.shift().i
 
 /* ---------- daily challenges ---------- */
 function bump(id,n=1,max=false){
-  const d=G.day,i=d.ids.indexOf(id);if(i<0||G.tutorial&&G.level)return;const need=challenge(id).need,was=d.n[i];if(was>=need)return;
+  if(G.school)return;const d=G.day,i=d.ids.indexOf(id);if(i<0||G.tutorial&&G.level)return;const need=challenge(id).need,was=d.n[i];if(was>=need)return;
   d.n[i]=Math.min(need,max?Math.max(was,n):was+n);if(d.n[i]<need){G.persist();return;}
   const all=d.ids.every((k,q)=>d.n[q]>=challenge(k).need),cash=REWARD[i]+(all?SWEEP:0);G.save.bank+=cash;G.won=(G.won||0)+cash;G.persist();audio.sfx("high",{vol:.5});ui.band(all?"All three done":"Challenge done","good","+$"+cash+" in the bank");
 }
@@ -256,12 +259,38 @@ export function colorway(){const w=WAYS.find(w=>w.id===G.save.own.way)||WAYS[0];
 
 /* ---------- shifts ---------- */
 function resetWorld(){ui.hush();G.orders=[null,null,null];G.leaving=[];G.tasks=[];G.cur=G.wait=G.task=null;P.path=[];P.act=null;P.x=985;P.y=640;P.face="down";P.carry=null;P.pose=null;P.idle=0;G.room="shop";G.fade=0;G.doors=[];fx.clear();if(bench.on)bench.close();ui.bench(false);}
-export function start(level){
+export function start(level,practice=false){
+  if(!practice)endSchool();
   resetWorld();G.level=level;const S=G.shift();G.screen="play";G.elapsed=0;G.n=0;G.sel=0;G.next=.4;G.heat=0;G.camS="away";G.camT=8;G.tutorial=level===0&&!G.save.learned;
   G.stats={served:0,lost:0,tips:0,exact:0,heavy:0,caught:0,streak:0,best:0,hype:0};G.won=0;
   G.stock=Object.fromEntries(INKS.slice(0,S.inks).map(s=>[s.id,S.stock]));G.seed="red";G.persist();
-  ui.shift();ui.band(S.name,"good",S.endless?"Three walkouts and it's over":"Ship "+S.goal+" orders");
+  ui.shift();if(practice)ui.band("Practice","good","No clock, nobody walks out");else ui.band(S.name,"good",S.endless?"Three walkouts and it's over":"Ship "+S.goal+" orders");
   audio.sfx("startgame",{vol:.6});audio.play("shop");audio.mix(0,false);world.snap();
+}
+/* ---------- how to play: five lessons on a stand-in save, so nothing here touches the real one ---------- */
+export const SCHOOL=[
+  {name:"Fill an order",who:0,items:[print("red",28),{kind:"pack",id:"sticker"}]},
+  {name:"Tap ahead",who:1,items:[print("cyan",28),{kind:"pack",id:"poster"},{kind:"pack",id:"cards"}]},
+  {name:"Go bigger",who:2,items:[print("red",28)]},
+  {name:"The critic",who:3,items:[print("hi",28)]},
+  {name:"Your own line"}];
+export function learn(){
+  endSchool();const real=G.save;G.school={i:0,o:null,t:0,at:0,done:0,over:false,real};
+  G.save={...EMPTY(),own:structuredClone(real.own),learned:true,hype:real.hype,seen:{critic:1,heavy:1}};start(0,true);G.tutorial=true;G.school.t=G.t+.9;ui.lesson();ui.mode();
+}
+function endSchool(){if(!G.school)return;G.save=G.school.real;G.school=null;G.tutorial=false;ui.lesson();}
+// done: the real save learns that you know the job. The first time pays
+export function graduate(){const r=G.school.real,first=!r.seen.school;r.learned=true;Object.assign(r.seen,{school:1,room:1,critic:1,heavy:1});if(first)r.bank+=25;toHome();G.persist();return first;}
+function stepSchool(){
+  const s=G.school,L=SCHOOL[s.i],o=s.o;if(s.over)return;
+  if(s.i===4){if(G.save.seen.room){s.over=true;ui.graduate();}return;}
+  if(!o){if(G.t<s.t)return;const slot=[0,1,2].find(k=>!G.orders[k]&&!G.leaving.some(c=>c.slot===k&&c.phase!=="out"))??0;
+    s.at=0;s.o=G.orders[slot]={id:++G.n,slot,who:REGULARS[L.who],floor:SLOTS[slot],items:L.items.map(i=>({...i,state:0,...(i.kind==="print"?{art:nextPrint()}:{})})),max:30,patience:30,alive:true,phase:"in",t:0,x:1500,y:366,exact:0,bonus:0,pose:"walk_in",hop:0};
+    G.doors.push(G.t);audio.doorbell();G.sel=s.o.id;ui.dirty();return;}
+  if(!s.at&&o.phase==="wait")s.at=G.t;
+  if(s.i===1&&s.at&&!s.done)o.patience=o.max*(1-.62*Math.max(0,Math.sin(Math.min(1,(G.t-s.at)/4.6)*Math.PI)));   // show the bar running down
+  if(s.i===3){const c=s.at&&o.items[0].state!==2?"watch":"away";if(G.camS!==c){G.camS=c;ui.cam();}}
+  if(s.done&&G.t-s.done>1.5){s.i++;s.o=null;s.done=0;s.t=G.t+.5;ui.lesson();ui.mode();ui.band("Lesson "+(s.i+1),"good",SCHOOL[s.i].name);audio.sfx("grow",{vol:.5});}
 }
 function finish(){
   if(G.screen!=="play")return;G.screen="over";const S=G.shift(),s=G.stats,ok=S.endless||s.served>=S.goal,rank={Bronze:1,Silver:2,Gold:3};
@@ -280,7 +309,7 @@ function finish(){
 }
 export function openPress(){resetWorld();G.screen="press";G.room="press";P.x=1476;P.y=412;P.path=route("press",[1476,412],plotSpot(1));pickSeed();ui.mode();audio.play("calm");world.snap();}
 export function pause(v){if(v&&G.screen==="play"){G.screen="paused";bench.hold(0);ui.pause(true);audio.mix(0,false,true);}else if(!v&&G.screen==="paused"){G.screen="play";ui.pause(false);}}
-export function toHome(){resetWorld();G.screen="home";audio.play("calm");}
+export function toHome(){resetWorld();endSchool();G.screen="home";audio.play("calm");}
 export function buy(id){const u=UPGRADES.find(u=>u.id===id);if(!u||has(id)||G.save.bank<u.cost)return false;G.save.bank-=u.cost;G.save.upgrades[id]=true;G.persist();audio.sfx("lock",{vol:.9});audio.sfx("chips",{vol:.6,delay:.12});return true;}
 
 /* ---------- the loop ---------- */
@@ -312,9 +341,9 @@ export function step(dt){
       if(left<=10&&Math.ceil(left)!==G.tick){G.tick=Math.ceil(left);audio.tone(880,{vol:.03,dur:.05});}
       audio.mix(S.endless?Math.min(1,G.n/20):G.elapsed/S.time,left<20||S.endless&&G.n>26,bench.on);
       if(left<=0)finish();
-    }else if(G.tutorial&&!G.n)spawn();
+    }else if(G.school)stepSchool();else if(G.tutorial&&!G.n)spawn();
     if(!G.last&&S.time-G.elapsed>10)G.last=false;
-    pressTick(moving||G.tutorial?0:G.tour?dt*4:dt);   // the presses keep running while clients are on hold
+    pressTick(moving||G.tutorial&&!G.school?0:G.tour?dt*4:dt);   // the presses keep running while clients are on hold
   }else if(G.screen==="press")pressTick(G.tour?dt*4:dt);
   if(!G.onHold())stepCustomers(dt,G.tutorial||!play);
   if(G.screen==="home"){P.path=[];P.act=null;}

@@ -1,0 +1,36 @@
+RETROKINGS: DAILY GRIND - FACT SHEET
+====================================
+Title:        Retrokings: Daily Grind
+Developer:    MexGaming
+Play:         https://dailygrind.victorianuestra.com
+Genre:        Arcade shop game
+Platform:     Web browser, phone and desktop. Can be saved to a phone's home screen.
+Price:        Free, no account
+Look:         Pixel art, a '90s hip hop sports brand in Southern California
+Length:       Six days of 90 to 110 seconds, then All-Nighter, an endless mode
+Controls:     Touch, mouse or keyboard
+In the game:  12 inks that mix to 60 colors, 49 designs, 5 garments, 5 regular clients,
+              7 add-ons, 7 studio colorways, daily challenges and a streak
+
+SHORT
+Scale it, print it, ship it. A pixel-art arcade game about running a '90s hip hop sports brand.
+
+MEDIUM
+Retrokings: Daily Grind puts you in charge of a design studio with a brand of its own. Grab the right can of ink, hold to scale the logo, and print it before the client walks out. Going bigger earns a fatter tip, unless the design critic is live on the wall screen. Between orders, design your own tees and drop them at closing time. Free in any browser.
+
+LONG
+Retrokings: Daily Grind is a pixel-art arcade game about a graphic designer running a studio and his own '90s hip hop sports brand. Clients walk in with tickets. You grab the ink, scale the logo to size on the press, print it and ship it before they lose patience. Nail the exact size for a bonus, or go bigger for a fatter tip. Just don't get caught by the design critic, who dials in to call oversized logos tacky, live. In the print room you build your own line: pick from 60 colors and 49 designs, print on tees, ringers, long sleeves, jerseys and hoodies, and sell the whole rack in a closing-time drop. Quick inks print in seconds. The slow ones keep printing for up to two hours while you're away. Six days run from Soft Launch to The Big Drop, then All-Nighter opens: no closing time, three walkouts and it's over. Free in any browser, on phone or desktop.
+
+THE CLIENTS
+Gus    Never in a hurry
+Tess   Tips extra for exact size
+Dre    Tips extra when you go bigger
+Nia    In a rush. Always pays $3 more
+Rosa   Brings pan dulce. The whole line calms down
+
+CREDITS
+Game: MexGaming
+Effects: pixelfx (MIT). Lighting after LutLight2D (MIT). Wipes after Universal Transition Shader (CC0).
+Interface after Fink's UI kits (MIT). Icons: Pixel Icon Library by HackerNoon (CC BY 4.0). Furniture: Kenney (CC0).
+Music and 8-bit sounds: 8Bit SFX & Music Pack by Hunter Audio Production, licensed for use in this game.
+Fonts: Geist Pixel, Bitcount Prop Single and Pixelify Sans (OFL).

@@ -10,6 +10,7 @@ Scale it, print it, ship it. A pixel-art arcade game about a graphic designer ru
 - **Going bigger** than the ticket earns a fatter tip, unless the **design critic** is live on the wall screen. Amber means he is dialing, red means he can see your press. Get caught and you refund $10, lose your streak, 10 hype and your shot at Gold.
 - **Gus** is patient, **Tess** tips extra for exact sizes, **Dre** tips extra for oversize, **Nia** is in a rush but pays $3 more, **Rosa** brings pan dulce that calms the line down.
 - **Print room**: load, ink and fold your own Retrokings tees. Orders go on hold while you are in there, but the presses keep running. Quick inks need more ink halfway. The slow ones run from 2 minutes to 2 hours on the real clock, finish with the game closed, and sell for more. Your tees use the same ink as client jobs. Every can mixes to five shades, 60 colors in all, and you pick the tee and one of 49 designs. One design a day is **hot** and sells for $3 more. The rack drops at closing time, and **hype** plus the ink sets the price.
+- **How to play**: five hands-on lessons (fill an order, tap ahead, go bigger, the critic, your own line) on a stand-in save. Replay it any time from the start menu.
 - **Store**: seven add-ons, five design packs, four new garments (ringer, long sleeve, jersey, hoodie) and six colorways that repaint the studio.
 - **Daily**: three challenges a day and a streak. One missed day is forgiven, and every 7th day pays a free design.
 - **Share**: the picker makes a picture of your design to post or save.
@@ -33,3 +34,7 @@ No build step. `js/rules.js` (every number and name), `game.js` (the day), `worl
 - Icons: [Pixel Icon Library](https://github.com/hackernoon/pixel-icon-library) by HackerNoon, CC BY 4.0, recolored
 - Interface: windows and cascading errors after [Paradise OS UI](https://github.com/finktheartist/paradise-os-ui); polybag, bar-tack, hazard tape, price tags, label printer and their sounds after [Hangtag UI](https://github.com/finktheartist/hangtag-ui); score reels after [Pinball UI](https://github.com/finktheartist/pinball-ui); launch button after [Cockpit UI](https://github.com/finktheartist/cockpit-ui); burn-away after [Moveset UI](https://github.com/finktheartist/moveset-ui). All MIT, by Justin Finkelman, redrawn as pixels
 - Fonts: Geist Pixel, Bitcount Prop Single and Pixelify Sans, SIL Open Font License (`fonts/OFL.txt`)
+
+## Press kit
+
+Trailers, key art, screenshots, logos and copy are in `press/`, at https://dailygrind.victorianuestra.com/press/
